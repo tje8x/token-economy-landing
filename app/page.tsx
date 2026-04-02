@@ -308,30 +308,39 @@ function WaitlistModal({ onClose }: { onClose: () => void }) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const payload = {
+      email,
+      pain_point: pain,
+      name,
+      feature: feature === "other" ? `other: ${otherDetail}` : feature,
+      other_detail: feature === "other" ? otherDetail : undefined,
+    };
+    console.log("submit clicked, payload:", payload);
     setError("");
-    const res = await fetch("/api/waitlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email,
-        pain_point: pain,
-        name,
-        feature: feature === "other" ? `other: ${otherDetail}` : feature,
-        other_detail: feature === "other" ? otherDetail : undefined,
-      }),
-    });
-    if (res.ok) {
-      setSubmitted(true);
-    } else {
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const data = await res.json();
-      setError(data.error || "Something went wrong.");
+      console.log("response status:", res.status, "body:", data);
+      if (res.ok) {
+        setSubmitted(true);
+        setTimeout(() => onClose(), 2500);
+      } else {
+        setError(data.error || "Something went wrong.");
+      }
+    } catch (err) {
+      console.error("fetch failed:", err);
+      setError("Network error — please try again.");
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div ref={modalRef} className="relative w-full max-w-lg overflow-hidden shadow-2xl rounded-lg" style={{ background: "var(--terminal-card)", border: "1px solid var(--terminal-border)" }} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 z-0 bg-black/50 backdrop-blur-sm cursor-pointer" onClick={onClose} />
+      <div ref={modalRef} className="relative z-20 w-full max-w-lg shadow-2xl rounded-lg max-h-[90vh] overflow-y-auto" style={{ background: "var(--terminal-card)", border: "1px solid var(--terminal-border)" }}>
         {/* Terminal title bar */}
         <div className="flex items-center gap-1.5 px-4 py-3" style={{ background: "var(--terminal-bg)", borderBottom: "1px solid var(--terminal-border)" }}>
           <div className="w-3 h-3 rounded-full cursor-pointer" style={{ background: "#f38ba8", opacity: 0.7 }} onClick={onClose} />
@@ -396,8 +405,7 @@ function WaitlistModal({ onClose }: { onClose: () => void }) {
                 </select>
               </div>
               {error && <p className="text-red-400 text-xs font-mono">{error}</p>}
-              <button type="submit" className="w-full py-2 font-mono text-sm font-bold uppercase tracking-wider transition-all duration-200 rounded-md"
-                style={{ background: "#E8731A", color: "white", border: "none" }}>
+              <button type="submit" className="btn-primary w-full font-mono text-sm font-bold uppercase tracking-wider rounded-md">
                 Submit
               </button>
             </form>

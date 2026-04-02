@@ -1,0 +1,89 @@
+[
+  {
+    "email": "test@test.com",
+    "created_at": "2026-04-02T11:28:55.800Z",
+    "pain_point": "test"
+  },
+  {
+    "email": "tom@example.com",
+    "created_at": "2026-04-02T11:31:28.891Z",
+    "name": "Tom",
+    "most_desired_feature": "other: Yield",
+    "pain_point": "too-many-dashboards",
+    "other_detail": "Yield"
+  },
+  {
+    "email": "yannick@test.com",
+    "created_at": "2026-04-02T11:31:50.145Z",
+    "name": "Yannick",
+    "most_desired_feature": "corporate-card",
+    "pain_point": "manual-reconciliation"
+  },
+  {
+    "email": "debug@test.com",
+    "created_at": "2026-04-02T11:42:55.233Z",
+    "name": "Debug Test",
+    "most_desired_feature": "real-time-pl",
+    "pain_point": "testing"
+  },
+  {
+    "email": "ted@you.me",
+    "created_at": "2026-04-02T12:05:20.894Z",
+    "name": "Ted",
+    "most_desired_feature": "other: Hi",
+    "pain_point": "no-ai-visibility",
+    "other_detail": "Hi"
+  },
+  {
+    "email": "ni@ck.com",
+    "created_at": "2026-04-02T12:12:09.620Z",
+    "name": "Nick",
+    "most_desired_feature": "corporate-card",
+    "pain_point": "no-ai-visibility"
+  },
+  {
+    "email": "supatest@example.com",
+    "created_at": "2026-04-02T12:23:28.860Z",
+    "most_desired_feature": "real-time-pnl"
+  },
+  {
+    "email": "hi@hi.com",
+    "created_at": "2026-04-02T12:27:10.442Z",
+    "name": "Hi",
+    "most_desired_feature": "other: Hi",
+    "pain_point": "manual-reconciliation",
+    "other_detail": "Hi"
+  },
+  {
+    "email": "supatest@example.com",
+    "created_at": "2026-04-02T12:28:25.286Z",
+    "most_desired_feature": "real-time-pnl"
+  },
+  {
+    "email": "you@me.com",
+    "created_at": "2026-04-02T12:56:17.588Z",
+    "name": "you",
+    "most_desired_feature": "other: hi",
+    "pain_point": "no-ai-visibility",
+    "other_detail": "hi"
+  },
+  {
+    "email": "fresh@example.com",
+    "created_at": "2026-04-02T12:56:38.612Z",
+    "most_desired_feature": "real-time-pnl"
+  },
+  {
+    "email": "new@new.com",
+    "created_at": "2026-04-02T13:01:20.692Z",
+    "name": "hi",
+    "most_desired_feature": "real-time-pl",
+    "pain_point": "no-cost-per-customer"
+  },
+  {
+    "email": "yimmy@you.com",
+    "created_at": "2026-04-02T13:05:23.496Z",
+    "name": "yoke",
+    "most_desired_feature": "autonomous-execution",
+    "pain_point": "no-cost-per-customer"
+  }
+]

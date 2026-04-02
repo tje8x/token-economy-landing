@@ -64,7 +64,6 @@ body {
 
 .btn-primary:hover {
   background: var(--amber-light);
-  transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(232, 115, 26, 0.3);
 }
 
@@ -88,7 +87,6 @@ body {
 .btn-secondary:hover {
   border-color: var(--amber);
   color: var(--amber);
-  transform: translateY(-1px);
 }
 
 .btn-sm {

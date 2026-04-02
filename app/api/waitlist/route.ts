@@ -18,7 +18,6 @@ export async function POST(request: NextRequest) {
   const {
     email,
     name,
-    // Accept both "feature" (current modal) and "most_desired_feature"
     feature,
     most_desired_feature,
     pain_point,
@@ -28,15 +27,6 @@ export async function POST(request: NextRequest) {
   // Validate email
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
-  }
-
-  // Read existing entries
-  let entries: WaitlistEntry[] = [];
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf-8");
-    entries = JSON.parse(raw);
-  } catch {
-    // File doesn't exist yet
   }
 
   // Build entry
@@ -50,29 +40,63 @@ export async function POST(request: NextRequest) {
   if (pain_point) entry.pain_point = pain_point;
   if (other_detail) entry.other_detail = other_detail;
 
-  entries.push(entry);
+  // PRIMARY: Supabase insert (awaited — must succeed)
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
 
-  // Write to local JSON file
-  await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
-  await fs.writeFile(DATA_FILE, JSON.stringify(entries, null, 2));
-
-  // Supabase integration (when env vars are present)
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-    try {
-      await fetch(`${process.env.SUPABASE_URL}/rest/v1/waitlist`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: process.env.SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}`,
-          Prefer: "return=minimal",
-        },
-        body: JSON.stringify(entry),
-      });
-    } catch {
-      // Supabase insert failed — don't block the response, local file is the source of truth
-    }
+  if (!url || !key) {
+    console.error("[waitlist] SUPABASE_URL or SUPABASE_ANON_KEY not set");
+    return NextResponse.json(
+      { error: "Server configuration error." },
+      { status: 500 }
+    );
   }
 
-  return NextResponse.json({ success: true, count: entries.length });
+  try {
+    const sbRes = await fetch(`${url}/rest/v1/waitlist`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(entry),
+    });
+
+    if (!sbRes.ok) {
+      const errText = await sbRes.text();
+      console.error("[waitlist] Supabase error:", sbRes.status, errText);
+      return NextResponse.json(
+        { error: "Failed to save signup. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    console.log("[waitlist] Supabase insert OK:", entry.email);
+  } catch (err) {
+    console.error("[waitlist] Supabase fetch failed:", err);
+    return NextResponse.json(
+      { error: "Failed to reach database. Please try again." },
+      { status: 502 }
+    );
+  }
+
+  // FALLBACK: local JSON file (dev only — fails silently on read-only filesystems)
+  try {
+    let entries: WaitlistEntry[] = [];
+    try {
+      const raw = await fs.readFile(DATA_FILE, "utf-8");
+      entries = JSON.parse(raw);
+    } catch {
+      // File doesn't exist yet
+    }
+    entries.push(entry);
+    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+    await fs.writeFile(DATA_FILE, JSON.stringify(entries, null, 2));
+  } catch {
+    // Read-only filesystem (Vercel) — ignore
+  }
+
+  return NextResponse.json({ success: true, count: 1 });
 }
